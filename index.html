@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2a1a10">
 <title>Somewhere Between Hello and Goodbye</title>
 <meta name="claude:search" content="An interactive vintage illustrated storybook shown in landscape as an old captain's journal with a four-wheel combination lock. It opens into two-page spreads with yellow bougainvillea engravings, a thin burgundy thread, page-turn animation, optional soft music and a sealed final letter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,7 +181,7 @@ html{background:#2a1a10}
 <div id="lz"><div class="lzb"></div><button id="lzx" aria-label="Back">×</button><div class="lzc"><div class="pl"><div class="kb"></div><div class="rs" id="rs"></div><div class="lt2" id="lt2"></div></div></div><p class="lzh">Slide each number up or down.</p></div>
 <p id="hint">Tap the lock to open it.</p></div>
 <main id="bk" aria-label="Book">
- <div class="top"><button id="mu" aria-pressed="false">Music off</button><div class="dots" id="dots" aria-hidden="true"></div></div>
+ <div class="top"><div><button id="mu" aria-pressed="false">Music off</button> <button id="fs" aria-label="Full screen">⛶</button></div><div class="dots" id="dots" aria-hidden="true"></div></div>
  <div class="sp" id="sp"><svg class="sb" id="sb" viewBox="0 0 400 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><section class="pg L" id="L"></section><section class="pg R" id="R"></section><div class="ob" id="ob"><div class="of"><b>Somewhere Between Hello and Goodbye</b></div><div class="obk"></div></div><div class="lt" id="lt"></div></div>
  <div class="nv"><button id="pv">‹ Previous</button><span id="pn"></span><button id="nx">Next ›</button></div>
 </main>
@@ -335,7 +338,9 @@ const au=new Audio('data:audio/mpeg;base64,SUQzBAAAAAABClRYWFgAAAASAAADbWFqb3JfY
 let want=true;
 function setMu(on){$('mu').textContent=on?'Music on':'Music off';$('mu').setAttribute('aria-pressed',on)}
 function startMusic(){if(!want||!au.paused)return;au.play().then(()=>{setMu(true);let v=0;const t=setInterval(()=>{v=Math.min(.35,v+.02);au.volume=v;if(v>=.35)clearInterval(t)},150)}).catch(()=>{})}
-document.addEventListener('pointerdown',startMusic);
+function goFull(){const d=document.documentElement;if(window.__nofs||document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}
+document.addEventListener('pointerdown',()=>{startMusic();goFull()});
+$('fs').onclick=e=>{e.stopPropagation();if(document.fullscreenElement){window.__nofs=true;document.exitFullscreen()}else{window.__nofs=false;goFull()}};
 $('mu').onclick=e=>{e.stopPropagation();if(au.paused){want=true;au.volume=.35;au.play().then(()=>setMu(true)).catch(()=>{})}else{want=false;au.pause();setMu(false)}};
 </script>
 </body>
