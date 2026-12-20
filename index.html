@@ -185,6 +185,15 @@ body:not(.go) .pic,body:not(.go) .fth,body:not(.go) .gl,body:not(.go) .fl0,body:
 #lkp i:nth-child(3){left:80%;top:70%;animation-delay:1.4s}
 #lkp i:nth-child(4){left:26%;top:76%;animation-delay:2.1s}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes ft{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes fp{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+.sp{perspective:3400px}
+.ob{transition:transform 2.2s cubic-bezier(.45,0,.2,1)}
+.ob.gone{visibility:hidden}
+#L{transition:none}
+.sp.opened:not(.landed){box-shadow:none}
+.sp.opened:not(.landed)::before,.sp.opened:not(.landed)::after{opacity:0}
+.sp.opened:not(.landed) #L{opacity:0}
 </style>
 </head>
 <body>
@@ -354,7 +363,7 @@ function unlock(){
  setTimeout(()=>paper(),rm?0:2400);
  setTimeout(()=>{s=0;const sp=$('sp');sp.classList.add('closed');$('cv').classList.add('gone');setTimeout(()=>{$('cv').style.display='none'},1400);$('bk').classList.add('show');render();requestAnimationFrame(()=>requestAnimationFrame(()=>$('bk').classList.add('vis')));
   setTimeout(()=>{paper();sp.classList.remove('closed');sp.classList.add('opened')},rm?200:1200);
-  setTimeout(()=>$('ob').classList.add('gone'),rm?300:3700)},rm?100:3100);
+  setTimeout(()=>{$('sp').classList.add('landed');$('ob').classList.add('gone')},rm?300:3450)},rm?100:3100);
 }
 let au=null,want=true;
 function mkAu(){if(!au){au=new Audio('music.mp3');au.loop=true;au.preload='auto';au.volume=0}return au}
