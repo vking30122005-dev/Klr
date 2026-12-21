@@ -199,6 +199,9 @@ mark{background:linear-gradient(transparent 52%,rgba(226,184,90,.55) 52%,rgba(22
 .lt mark.bd{font-family:'Pinyon Script',cursive;font-style:normal;font-size:1.5em;color:#54252B;line-height:1.1;background:linear-gradient(transparent 60%,rgba(226,184,90,.55) 60%)}
 .art svg{filter:none!important}
 .v2 .tx:has(> mark:first-child)::first-letter{font-size:inherit;float:none;line-height:inherit;padding:0;color:inherit}
+.fl{animation-duration:1.6s;animation-timing-function:cubic-bezier(.45,0,.85,.75)}
+.fl .pg{box-shadow:none}
+.fl .pg::after{animation-duration:1.6s}
 </style>
 </head>
 <body>
@@ -249,14 +252,14 @@ const P=[null,
 ['A Cup of Chai','You taught me to make chai over a call, when I had no idea how. Perhaps you’ve moved past that call, but <mark>the recipe stayed with me</mark>.','im:chai'],
 ['The Details','It was never the grand things. It was <mark>the quiet details</mark>: how a conversation could brighten a whole afternoon, the habits and phrases I saved without meaning to.','fl'],
 ['More Than Conversations','Through chats on Instagram and WhatsApp, and through our calls, something grew between us. It was <mark>mutual and pure</mark>, and it lived in words, in laughter, and in two nicknames, <span class="sc2">Tom and Jerry</span>.','tj'],
-['A Few Winters Back','Winter has a way of preserving fragile things. That season, the mornings were cold, and the evenings felt shorter whenever a voice was waiting on the other end of the line. I didn’t know I was storing those days away. Looking back, <mark>every one of them is still here</mark>.','win'],
+['Five Winters Back','Winter has a way of preserving fragile things. That season, the mornings were cold, and the evenings felt shorter whenever a voice was waiting on the other end of the line. I didn’t know I was storing those days away. Looking back, <mark>every one of them is still here</mark>.','win'],
 ['Things I Still Remember','I remember how easy it was to talk to you. I won’t stretch those days into something larger than they were. I’ll only hold them as they happened: <mark>sincere, tender, and ours</mark>.','door'],
 ['Thank You','Thank you for the laughter, the conversations, and the way you made every day feel lighter. Thank you for being part of a chapter I look back on with such fondness. Whatever became of it, <mark>it counted, and so did you</mark>.','sp'],
 ['An Honest Page','In time, we drifted apart and stopped speaking regularly. I won’t dress it up as anything grander. Things changed, and <mark>the silence became its own answer</mark>.','cup'],
 ['What I Could Have Done Better','I made mistakes in how I treated you. I wasn’t mature enough then to handle things as I should have, and I am sorry. I make no excuses and ask for nothing, only that <mark>it be said honestly, once</mark>.','im:boy'],
 ['Growing Up','Time has taught me a few lessons: that care shows in steady actions, that listening weighs more than being right, and that growing up is mostly learning to see your own mistakes clearly. <mark>I keep those lessons close.</mark>','bk'],
 ['No Expectations','<mark>Nothing here is a request.</mark> No reply, no answer, no conversation is expected or owed. You are free to read it, keep it, or close it and carry on with your day. It was simply made with a full heart.','dr'],
-['The Distance Between Us','Our story lived mostly in messages and calls, across a distance. It was genuine in its own way. <mark>Life has moved forward for both of us</mark>, as it should, and I hope it has treated you well.','sky'],
+['The Distance Between Us','Our story lived mostly in messages and calls, across a distance. It was genuine in its own way. <mark>Five years have passed, and life has moved forward for both of us</mark>, as it should. I hope it has treated you well.','sky'],
 ['Today Is Yours','Today isn’t about the past. It is about you: your day, your year, your next adventure. May this year be braver than the last, and may you be surrounded by people who value you, work that excites you, and mornings that feel unhurried. <mark>Happy Birthday, Kanishka.</mark>','star'],
 ['Make a Wish',['Close your eyes for a moment and <mark>make a wish</mark>.','May your dreams find their way to you, your goals stay within reach, and your days hold more joy than worry.'],'wish'],
 ['The Last Page?','','env']];
@@ -299,12 +302,18 @@ function render(){
 function face(n,side){const d=document.createElement('div');if(!n){d.className='pg '+side;d.innerHTML='<div class="art"><img data-k="a_sp" alt=""></div>';hyd(d)}else{const r=pg(n);d.className=r[0];d.innerHTML=r[1];hyd(d)}return d}
 const PF={};
 function prep(){PF.n=null;PF.p=null;clearTimeout(window.__pt);const run=()=>{if(s<10)PF.n={L:face(2*(s+1),'L'),R:face(2*(s+1)+1,'R')};setTimeout(()=>{if(s>0)PF.p={L:face(s>1?2*(s-1):0,'L'),R:face(2*(s-1)+1,'R')}},350)};window.__pt=setTimeout(()=>{(window.requestIdleCallback?(f=>requestIdleCallback(f,{timeout:800})):(f=>f()))(run)},900)}
+function goLite(d){
+ const n=s+d;if(busy||n<0||n>10)return;busy=true;paper();
+ const sp=$('sp');sp.style.transition='opacity .22s';sp.style.opacity='0';
+ setTimeout(()=>{s=n;render();sp.style.opacity='1';setTimeout(()=>{sp.style.transition='';sp.style.opacity='';busy=false},240)},240)}
+window.__lite=(navigator.hardwareConcurrency||8)<=3||(navigator.deviceMemory||8)<=2;
 function go(d){
  const n=s+d;if(busy||n<0||n>10)return;
  if(rm){s=n;render();return}
+ if(window.__lite){goLite(d);return}
  busy=true;paper();
  const nx=d>0,sp=$('sp'),fl=document.createElement('div');
- sp.style.perspective=(sp.clientWidth*15)+'px';
+ sp.style.perspective=(sp.clientWidth*40)+'px';
  const C=nx?(PF.n||{L:face(2*n,'L'),R:face(2*n+1,'R')}):(PF.p||{L:face(n?2*n:0,'L'),R:face(2*n+1,'R')});
  const old=$(nx?'R':'L'),f=old.cloneNode(true);
  f.removeAttribute('id');f.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
@@ -318,7 +327,8 @@ function go(d){
   const tg=$(nx?'L':'R');b.classList.remove('fb');b.id=nx?'L':'R';tg.replaceWith(b);fl.remove();
   s=n;window.__sk=1;render();window.__sk=0;wishAnim($('L'));wishAnim($('R'));busy=false;prep()};
  fl.addEventListener('animationend',e=>{if(e.target===fl)fin()});
- setTimeout(fin,1300);
+ setTimeout(fin,2000);
+ if(!window.__chk){window.__chk=(window.__chk||0)+1;let c=0;const t0=performance.now();(function r(){c++;if(performance.now()-t0<900)requestAnimationFrame(r);else if(c<20)window.__lite=true})()}
 }
 $('nx').onclick=()=>go(1);$('pv').onclick=()=>go(-1);
 addEventListener('keydown',e=>{if($('bk').classList.contains('show')){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}});
